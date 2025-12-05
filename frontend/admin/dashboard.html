@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SHOP.</title>
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-crown"></i> SHOP. Admin</h2>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html" class="active">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="add-product.html">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </a>
+                <a href="view-products.html">
+                    <i class="fas fa-boxes"></i> View Products
+                </a>
+                <a href="view-orders.html">
+                    <i class="fas fa-shopping-cart"></i> View Orders
+                </a>
+                <a href="view-customers.html">
+                    <i class="fas fa-users"></i> View Customers
+                </a>
+                <a href="#" id="adminLogout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="admin-header">
+                <h1>Dashboard</h1>
+                <div class="admin-info">
+                    <span><i class="fas fa-user-shield"></i> Admin</span>
+                </div>
+            </header>
+
+            <div class="dashboard-stats" id="dashboardStats">
+                <!-- Stats will be loaded dynamically -->
+                <div class="loading">Loading statistics...</div>
+            </div>
+
+            <section class="dashboard-sections">
+                <div class="section">
+                    <h2>Recent Orders</h2>
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrders">
+                                    <!-- Orders will be loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Quick Actions</h2>
+                    <div class="quick-actions">
+                        <a href="add-product.html" class="action-btn">
+                            <i class="fas fa-plus"></i>
+                            <span>Add Product</span>
+                        </a>
+                        <a href="view-orders.html" class="action-btn">
+                            <i class="fas fa-eye"></i>
+                            <span>View Orders</span>
+                        </a>
+                        <a href="view-customers.html" class="action-btn">
+                            <i class="fas fa-users"></i>
+                            <span>View Customers</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/admin-app.js"></script>
+    <script>
+        document.getElementById('adminLogout').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                auth.logout();
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>

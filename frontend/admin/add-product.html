@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - Admin | SHOP.</title>
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            flex-direction: column;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .form-message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .form-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .form-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .image-preview {
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .image-preview img {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+        }
+        
+        .form-help {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        
+        .test-urls {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+        
+        .test-urls p {
+            margin: 5px 0;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .test-urls ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+        
+        .test-urls li {
+            margin: 3px 0;
+            color: #3498db;
+            cursor: pointer;
+        }
+        
+        .test-urls li:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-crown"></i> SHOP. Admin</h2>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="add-product.html" class="active">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </a>
+                <a href="view-products.html">
+                    <i class="fas fa-boxes"></i> View Products
+                </a>
+                <a href="view-orders.html">
+                    <i class="fas fa-shopping-cart"></i> View Orders
+                </a>
+                <a href="view-customers.html">
+                    <i class="fas fa-users"></i> View Customers
+                </a>
+                <a href="#" id="adminLogout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="admin-header">
+                <h1>Add New Product</h1>
+                <div class="admin-info">
+                    <span><i class="fas fa-user-shield"></i> Admin</span>
+                    <span id="currentUser"></span>
+                </div>
+            </header>
+
+            <!-- Form Messages -->
+            <div id="formMessage" class="form-message"></div>
+
+            <div class="form-container">
+                <form id="addProductForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productName" class="required">Product Name</label>
+                            <input type="text" id="productName" required 
+                                   placeholder="Enter product name">
+                            <div class="form-help">Product name must be at least 3 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="productCategory" class="required">Category</label>
+                            <select id="productCategory" required>
+                                <option value="">Select category</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Books">Books</option>
+                                <option value="Home">Home & Kitchen</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Beauty">Beauty & Health</option>
+                                <option value="Toys">Toys & Games</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productDescription" class="required">Description</label>
+                        <textarea id="productDescription" required rows="5" 
+                                  placeholder="Enter detailed product description"></textarea>
+                        <div class="form-help">Description must be at least 10 characters</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productPrice" class="required">Price ($)</label>
+                            <input type="number" id="productPrice" required 
+                                   step="0.01" min="0.01"
+                                   placeholder="0.00">
+                            <div class="form-help">Price must be greater than 0</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="productStock" class="required">Stock Quantity</label>
+                            <input type="number" id="productStock" required 
+                                   min="0"
+                                   placeholder="0">
+                            <div class="form-help">Stock cannot be negative</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productImage">Image URL</label>
+                        <input type="url" id="productImage" 
+                               placeholder="https://example.com/image.jpg">
+                        <div class="form-help">Enter image URL (optional)</div>
+                        
+                        <!-- Test Image URLs -->
+                        <div class="test-urls">
+                            <p>Test with these working URLs:</p>
+                            <ul>
+                                <li onclick="document.getElementById('productImage').value='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'">Headphones Image</li>
+                                <li onclick="document.getElementById('productImage').value='https://picsum.photos/400/300'">Random Image</li>
+                                <li onclick="document.getElementById('productImage').value='https://via.placeholder.com/400x300'">Placeholder Image</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="image-preview" id="imagePreview">
+                            <img id="previewImage" src="" alt="Image Preview">
+                            <div id="imageError" style="color: #e74c3c; margin-top: 5px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success" id="submitBtn">
+                            <i class="fas fa-save"></i> Add Product
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="reset" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div id="loadingMessage">Processing...</div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        // Initialize auth
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is admin
+            if (!auth.isAuthenticated() || !auth.isUserAdmin()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Display current user
+            const user = auth.getCurrentUser();
+            if (user) {
+                document.getElementById('currentUser').textContent = user.name;
+            }
+
+            // Logout handler
+            document.getElementById('adminLogout').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (confirm('Are you sure you want to logout?')) {
+                    auth.logout();
+                }
+            });
+
+            // Image URL preview
+            const imageInput = document.getElementById('productImage');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImage = document.getElementById('previewImage');
+            const imageError = document.getElementById('imageError');
+
+            imageInput.addEventListener('input', function() {
+                const url = this.value.trim();
+                
+                if (!url) {
+                    imagePreview.style.display = 'none';
+                    imageError.textContent = '';
+                    return;
+                }
+
+                // Try to load image preview
+                try {
+                    // Simple URL check
+                    if (!url.startsWith('http')) {
+                        imageError.textContent = 'URL must start with http:// or https://';
+                        imagePreview.style.display = 'none';
+                        return;
+                    }
+                    
+                    previewImage.src = url;
+                    imagePreview.style.display = 'block';
+                    imageError.textContent = 'Loading...';
+                    
+                    // Handle image load error
+                    previewImage.onerror = function() {
+                        imageError.textContent = 'Cannot load image from this URL';
+                        previewImage.style.display = 'none';
+                    };
+                    
+                    previewImage.onload = function() {
+                        imageError.textContent = '';
+                    };
+                } catch (error) {
+                    imageError.textContent = 'Invalid URL';
+                    imagePreview.style.display = 'none';
+                }
+            });
+
+            // Form submission
+            const form = document.getElementById('addProductForm');
+            const formMessage = document.getElementById('formMessage');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const loadingMessage = document.getElementById('loadingMessage');
+            const submitBtn = document.getElementById('submitBtn');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Validate form
+                if (!validateForm()) {
+                    return;
+                }
+
+                // Prepare product data
+                const productData = {
+                    name: document.getElementById('productName').value.trim(),
+                    description: document.getElementById('productDescription').value.trim(),
+                    price: parseFloat(document.getElementById('productPrice').value),
+                    category: document.getElementById('productCategory').value,
+                    stock: parseInt(document.getElementById('productStock').value)
+                };
+
+                // Add image URL if provided
+                const imageUrl = document.getElementById('productImage').value.trim();
+                if (imageUrl) {
+                    productData.image = imageUrl;
+                }
+
+                // Show loading
+                showLoading('Adding product...');
+                submitBtn.disabled = true;
+
+                try {
+                    // Get auth token
+                    const token = auth.getToken();
+                    
+                    if (!token) {
+                        throw new Error('Please login again');
+                    }
+                    
+                    console.log('Sending product data:', productData);
+                    
+                    // Send request to backend
+                    const response = await fetch('http://localhost:5000/api/products', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(productData)
+                    });
+
+                    const data = await response.json();
+                    
+                    console.log('Response:', data);
+                    
+                    if (data.success) {
+                        // Show success message
+                        showMessage('Product added successfully! Redirecting...', 'success');
+                        
+                        // Reset form
+                        form.reset();
+                        imagePreview.style.display = 'none';
+                        
+                        // Redirect to products list after 2 seconds
+                        setTimeout(() => {
+                            window.location.href = 'view-products.html';
+                        }, 2000);
+                    } else {
+                        // Show error message
+                        let errorMsg = data.message || 'Failed to add product';
+                        if (data.errors && data.errors.length > 0) {
+                            errorMsg = data.errors.join(', ');
+                        }
+                        showMessage(errorMsg, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error adding product:', error);
+                    showMessage('Error: ' + error.message + '. Check if backend is running on http://localhost:5000', 'error');
+                } finally {
+                    // Hide loading
+                    hideLoading();
+                    submitBtn.disabled = false;
+                }
+            });
+
+            // Form validation
+            function validateForm() {
+                const name = document.getElementById('productName').value.trim();
+                const description = document.getElementById('productDescription').value.trim();
+                const price = document.getElementById('productPrice').value;
+                const category = document.getElementById('productCategory').value;
+                const stock = document.getElementById('productStock').value;
+                const imageUrl = document.getElementById('productImage').value.trim();
+
+                // Clear previous messages
+                formMessage.className = 'form-message';
+                formMessage.textContent = '';
+
+                // Validate name
+                if (!name || name.length < 3) {
+                    showMessage('Product name must be at least 3 characters', 'error');
+                    return false;
+                }
+
+                // Validate description
+                if (!description || description.length < 10) {
+                    showMessage('Description must be at least 10 characters', 'error');
+                    return false;
+                }
+
+                // Validate price
+                if (!price || isNaN(price) || parseFloat(price) <= 0) {
+                    showMessage('Price must be a number greater than 0', 'error');
+                    return false;
+                }
+
+                // Validate category
+                if (!category) {
+                    showMessage('Please select a category', 'error');
+                    return false;
+                }
+
+                // Validate stock
+                if (!stock || isNaN(stock) || parseInt(stock) < 0) {
+                    showMessage('Stock must be 0 or more', 'error');
+                    return false;
+                }
+
+                // Validate image URL if provided
+                if (imageUrl) {
+                    try {
+                        // Simple URL validation
+                        if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
+                            showMessage('Image URL must start with http:// or https://', 'error');
+                            return false;
+                        }
+                    } catch (error) {
+                        showMessage('Invalid image URL', 'error');
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            // Helper functions
+            function showMessage(message, type) {
+                formMessage.textContent = message;
+                formMessage.className = `form-message ${type}`;
+                formMessage.style.display = 'block';
+                
+                // Scroll to message
+                formMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function showLoading(message) {
+                loadingMessage.textContent = message;
+                loadingOverlay.classList.add('active');
+            }
+
+            function hideLoading() {
+                loadingOverlay.classList.remove('active');
+            }
+
+            // Reset form message on input
+            const formInputs = form.querySelectorAll('input, textarea, select');
+            formInputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    formMessage.style.display = 'none';
+                });
+            });
+            
+            // Test API connection
+            testAPIConnection();
+            
+            async function testAPIConnection() {
+                try {
+                    const response = await fetch('http://localhost:5000/api/test');
+                    const data = await response.json();
+                    console.log('API connection test:', data);
+                } catch (error) {
+                    console.error('API connection failed:', error);
+                    showMessage('Warning: Cannot connect to backend server at http://localhost:5000. Make sure backend is running.', 'error');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

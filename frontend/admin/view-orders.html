@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Orders - Admin</title>
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-crown"></i> SHOP. Admin</h2>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="add-product.html">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </a>
+                <a href="view-products.html">
+                    <i class="fas fa-boxes"></i> View Products
+                </a>
+                <a href="view-orders.html" class="active">
+                    <i class="fas fa-shopping-cart"></i> View Orders
+                </a>
+                <a href="view-customers.html">
+                    <i class="fas fa-users"></i> View Customers
+                </a>
+                <a href="#" id="adminLogout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="admin-header">
+                <h1>All Orders</h1>
+                <div class="admin-info">
+                    <span><i class="fas fa-user-shield"></i> Admin</span>
+                </div>
+            </header>
+
+            <div class="controls">
+                <div class="filter-controls">
+                    <select id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <input type="date" id="dateFilter">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable">
+                        <!-- Orders will be loaded dynamically -->
+                        <tr>
+                            <td colspan="7" class="loading">Loading orders...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/admin-app.js"></script>
+    <script>
+        document.getElementById('adminLogout').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                auth.logout();
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Sample orders data
+        const sampleOrders = [
+            {
+                id: "ORD001",
+                customer: "John Doe",
+                date: "2024-01-15",
+                items: 3,
+                total: 149.97,
+                status: "Delivered"
+            },
+            {
+                id: "ORD002",
+                customer: "Jane Smith",
+                date: "2024-01-16",
+                items: 1,
+                total: 99.99,
+                status: "Processing"
+            },
+            {
+                id: "ORD003",
+                customer: "Bob Johnson",
+                date: "2024-01-17",
+                items: 5,
+                total: 299.95,
+                status: "Pending"
+            },
+            {
+                id: "ORD004",
+                customer: "Alice Brown",
+                date: "2024-01-18",
+                items: 2,
+                total: 119.98,
+                status: "Shipped"
+            },
+            {
+                id: "ORD005",
+                customer: "Charlie Wilson",
+                date: "2024-01-19",
+                items: 1,
+                total: 49.99,
+                status: "Cancelled"
+            }
+        ];
+
+        // Render orders table
+        function renderOrdersTable() {
+            const tbody = document.getElementById('ordersTable');
+            tbody.innerHTML = '';
+            
+            sampleOrders.forEach(order => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${order.id}</td>
+                    <td>${order.customer}</td>
+                    <td>${order.date}</td>
+                    <td>${order.items}</td>
+                    <td>$${order.total.toFixed(2)}</td>
+                    <td>
+                        <span class="status-badge status-${order.status.toLowerCase()}">
+                            ${order.status}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewOrder('${order.id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="updateOrderStatus('${order.id}')">
+                            <i class="fas fa-edit"></i> Update
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function viewOrder(id) {
+            alert(`View order ${id} - This would show order details in real application`);
+        }
+
+        function updateOrderStatus(id) {
+            const newStatus = prompt('Enter new status (Pending, Processing, Shipped, Delivered, Cancelled):');
+            if (newStatus) {
+                alert(`Order ${id} status updated to ${newStatus} - This would call API in real application`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderOrdersTable);
+    </script>
+</body>
+</html>

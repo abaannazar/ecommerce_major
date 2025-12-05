@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Products - Admin | SHOP.</title>
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            flex-direction: column;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: nowrap;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        .stock-badge {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .stock-badge.in-stock {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .stock-badge.low-stock {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .stock-badge.out-of-stock {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .category-badge {
+            padding: 3px 8px;
+            background: #e8f4fc;
+            color: #3498db;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-badge.active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-badge.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .product-image-cell {
+            width: 60px;
+        }
+        
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 20px;
+        }
+        
+        .page-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .page-btn:hover {
+            background: #f8f9fa;
+        }
+        
+        .page-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-crown"></i> SHOP. Admin</h2>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="add-product.html">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </a>
+                <a href="view-products.html" class="active">
+                    <i class="fas fa-boxes"></i> View Products
+                </a>
+                <a href="view-orders.html">
+                    <i class="fas fa-shopping-cart"></i> View Orders
+                </a>
+                <a href="view-customers.html">
+                    <i class="fas fa-users"></i> View Customers
+                </a>
+                <a href="#" id="adminLogout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="admin-header">
+                <h1>Manage Products</h1>
+                <div class="admin-info">
+                    <span><i class="fas fa-user-shield"></i> Admin</span>
+                    <span id="currentUser"></span>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Search Products</label>
+                        <input type="text" id="searchInput" placeholder="Search by name or description...">
+                    </div>
+                    <div class="filter-group">
+                        <label>Category</label>
+                        <select id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Books">Books</option>
+                            <option value="Home">Home & Kitchen</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Beauty">Beauty & Health</option>
+                            <option value="Toys">Toys & Games</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Min Price</label>
+                        <input type="number" id="minPrice" placeholder="Min price" min="0">
+                    </div>
+                    <div class="filter-group">
+                        <label>Max Price</label>
+                        <input type="number" id="maxPrice" placeholder="Max price" min="0">
+                    </div>
+                    <div class="filter-actions">
+                        <button id="applyFilters" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <button id="resetFilters" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <a href="add-product.html" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add New Product
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th class="product-image-cell">Image</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <div>
+                                    <i class="fas fa-box-open"></i>
+                                    <h3>Loading Products...</h3>
+                                    <p>Please wait while we load the products</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <button id="prevPage" class="page-btn" disabled>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span id="pageInfo">Page 1 of 1</span>
+                <button id="nextPage" class="page-btn" disabled>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div id="loadingMessage">Loading...</div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        // Product Manager
+        const productManager = {
+            currentPage: 1,
+            pageSize: 10,
+            filters: {},
+            
+            async loadProducts() {
+                try {
+                    this.showLoading('Loading products...');
+                    
+                    // Get auth token
+                    const token = auth.getToken();
+                    if (!token) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    
+                    // Build query parameters
+                    let url = `http://localhost:5000/api/products?page=${this.currentPage}&limit=${this.pageSize}`;
+                    
+                    if (this.filters.search) {
+                        url += `&search=${encodeURIComponent(this.filters.search)}`;
+                    }
+                    
+                    if (this.filters.category) {
+                        url += `&category=${encodeURIComponent(this.filters.category)}`;
+                    }
+                    
+                    if (this.filters.minPrice) {
+                        url += `&minPrice=${this.filters.minPrice}`;
+                    }
+                    
+                    if (this.filters.maxPrice) {
+                        url += `&maxPrice=${this.filters.maxPrice}`;
+                    }
+                    
+                    const response = await fetch(url, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.displayProducts(data.products);
+                        this.updatePagination(data.pagination);
+                    } else {
+                        this.showError('Failed to load products');
+                    }
+                } catch (error) {
+                    console.error('Error loading products:', error);
+                    this.showError('Network error. Please check backend server.');
+                } finally {
+                    this.hideLoading();
+                }
+            },
+            
+            displayProducts(products) {
+                const tbody = document.getElementById('productsTable');
+                
+                if (!products || products.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <div>
+                                    <i class="fas fa-box-open"></i>
+                                    <h3>No Products Found</h3>
+                                    <p>${Object.keys(this.filters).length > 0 ? 'Try different filters' : 'Add your first product'}</p>
+                                    <a href="add-product.html" class="btn btn-success" style="margin-top: 10px;">
+                                        <i class="fas fa-plus"></i> Add Product
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                products.forEach(product => {
+                    // Determine stock badge
+                    let stockClass = 'in-stock';
+                    if (product.stock === 0) {
+                        stockClass = 'out-of-stock';
+                    } else if (product.stock <= 10) {
+                        stockClass = 'low-stock';
+                    }
+                    
+                    // Determine status
+                    const isActive = product.isActive !== false;
+                    const statusText = isActive ? 'Active' : 'Inactive';
+                    const statusClass = isActive ? 'active' : 'inactive';
+                    
+                    html += `
+                        <tr>
+                            <td class="product-image-cell">
+                                <img src="${product.image || 'https://via.placeholder.com/50x50'}" 
+                                     alt="${product.name}" 
+                                     class="product-image"
+                                     onerror="this.src='https://via.placeholder.com/50x50'">
+                            </td>
+                            <td>
+                                <strong>${product.name}</strong>
+                                <br>
+                                <small style="color: #666;">${product.description.substring(0, 50)}...</small>
+                            </td>
+                            <td>
+                                <span class="category-badge">${product.category}</span>
+                            </td>
+                            <td>$${product.price.toFixed(2)}</td>
+                            <td>
+                                <span class="stock-badge ${stockClass}">
+                                    ${product.stock}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge ${statusClass}">
+                                    ${statusText}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button onclick="productManager.editProduct('${product._id}')" 
+                                            class="btn btn-primary btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="productManager.deleteProduct('${product._id}')" 
+                                            class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    <button onclick="productManager.toggleStatus('${product._id}', ${!isActive})" 
+                                            class="btn ${isActive ? 'btn-warning' : 'btn-success'} btn-sm">
+                                        <i class="fas fa-${isActive ? 'eye-slash' : 'eye'}"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            },
+            
+            updatePagination(pagination) {
+                const paginationDiv = document.getElementById('pagination');
+                const pageInfo = document.getElementById('pageInfo');
+                const prevBtn = document.getElementById('prevPage');
+                const nextBtn = document.getElementById('nextPage');
+                
+                if (!pagination || pagination.pages <= 1) {
+                    paginationDiv.style.display = 'none';
+                    return;
+                }
+                
+                paginationDiv.style.display = 'flex';
+                pageInfo.textContent = `Page ${pagination.page} of ${pagination.pages}`;
+                
+                prevBtn.disabled = pagination.page === 1;
+                nextBtn.disabled = pagination.page === pagination.pages;
+                
+                prevBtn.onclick = () => {
+                    if (this.currentPage > 1) {
+                        this.currentPage--;
+                        this.loadProducts();
+                    }
+                };
+                
+                nextBtn.onclick = () => {
+                    if (this.currentPage < pagination.pages) {
+                        this.currentPage++;
+                        this.loadProducts();
+                    }
+                };
+            },
+            
+            async editProduct(productId) {
+                try {
+                    this.showLoading('Loading product details...');
+                    
+                    const token = auth.getToken();
+                    const response = await fetch(`http://localhost:5000/api/products/${productId}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Redirect to edit page with product ID
+                        window.location.href = `add-product.html?edit=${productId}`;
+                    } else {
+                        alert('Failed to load product details');
+                    }
+                } catch (error) {
+                    console.error('Error loading product:', error);
+                    alert('Network error');
+                } finally {
+                    this.hideLoading();
+                }
+            },
+            
+            async deleteProduct(productId) {
+                if (!confirm('Are you sure you want to delete this product?')) {
+                    return;
+                }
+                
+                try {
+                    this.showLoading('Deleting product...');
+                    
+                    const token = auth.getToken();
+                    const response = await fetch(`http://localhost:5000/api/products/${productId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        alert('Product deleted successfully!');
+                        this.loadProducts();
+                    } else {
+                        alert('Failed to delete product: ' + data.message);
+                    }
+                } catch (error) {
+                    console.error('Error deleting product:', error);
+                    alert('Network error');
+                } finally {
+                    this.hideLoading();
+                }
+            },
+            
+            async toggleStatus(productId, newStatus) {
+                try {
+                    const token = auth.getToken();
+                    const response = await fetch(`http://localhost:5000/api/products/${productId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ isActive: newStatus })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        alert(`Product ${newStatus ? 'activated' : 'deactivated'} successfully!`);
+                        this.loadProducts();
+                    } else {
+                        alert('Failed to update product status');
+                    }
+                } catch (error) {
+                    console.error('Error toggling status:', error);
+                    alert('Network error');
+                }
+            },
+            
+            applyFilters() {
+                this.filters = {};
+                this.currentPage = 1;
+                
+                const search = document.getElementById('searchInput').value.trim();
+                if (search) this.filters.search = search;
+                
+                const category = document.getElementById('categoryFilter').value;
+                if (category) this.filters.category = category;
+                
+                const status = document.getElementById('statusFilter').value;
+                if (status === 'active') this.filters.isActive = true;
+                if (status === 'inactive') this.filters.isActive = false;
+                
+                const minPrice = document.getElementById('minPrice').value;
+                if (minPrice) this.filters.minPrice = minPrice;
+                
+                const maxPrice = document.getElementById('maxPrice').value;
+                if (maxPrice) this.filters.maxPrice = maxPrice;
+                
+                this.loadProducts();
+            },
+            
+            resetFilters() {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('categoryFilter').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('minPrice').value = '';
+                document.getElementById('maxPrice').value = '';
+                
+                this.filters = {};
+                this.currentPage = 1;
+                this.loadProducts();
+            },
+            
+            showLoading(message) {
+                document.getElementById('loadingMessage').textContent = message;
+                document.getElementById('loadingOverlay').classList.add('active');
+            },
+            
+            hideLoading() {
+                document.getElementById('loadingOverlay').classList.remove('active');
+            },
+            
+            showError(message) {
+                const tbody = document.getElementById('productsTable');
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div>
+                                <i class="fas fa-exclamation-triangle" style="color: #e74c3c;"></i>
+                                <h3>Error Loading Products</h3>
+                                <p>${message}</p>
+                                <button onclick="productManager.loadProducts()" class="btn btn-primary" style="margin-top: 10px;">
+                                    <i class="fas fa-redo"></i> Retry
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is admin
+            if (!auth.isAuthenticated() || !auth.isUserAdmin()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Display current user
+            const user = auth.getCurrentUser();
+            if (user) {
+                document.getElementById('currentUser').textContent = user.name;
+            }
+
+            // Logout handler
+            document.getElementById('adminLogout').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (confirm('Are you sure you want to logout?')) {
+                    auth.logout();
+                }
+            });
+
+            // Filter buttons
+            document.getElementById('applyFilters').addEventListener('click', () => productManager.applyFilters());
+            document.getElementById('resetFilters').addEventListener('click', () => productManager.resetFilters());
+            
+            // Search on Enter
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    productManager.applyFilters();
+                }
+            });
+            
+            // Load initial products
+            productManager.loadProducts();
+        });
+    </script>
+</body>
+</html>

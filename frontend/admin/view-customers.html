@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Customers - Admin</title>
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-crown"></i> SHOP. Admin</h2>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="add-product.html">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </a>
+                <a href="view-products.html">
+                    <i class="fas fa-boxes"></i> View Products
+                </a>
+                <a href="view-orders.html">
+                    <i class="fas fa-shopping-cart"></i> View Orders
+                </a>
+                <a href="view-customers.html" class="active">
+                    <i class="fas fa-users"></i> View Customers
+                </a>
+                <a href="#" id="adminLogout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="admin-header">
+                <h1>All Customers</h1>
+                <div class="admin-info">
+                    <span><i class="fas fa-user-shield"></i> Admin</span>
+                </div>
+            </header>
+
+            <div class="controls">
+                <div class="search-box">
+                    <input type="text" id="searchCustomers" placeholder="Search customers...">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Joined Date</th>
+                            <th>Total Orders</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTable">
+                        <!-- Customers will be loaded dynamically -->
+                        <tr>
+                            <td colspan="7" class="loading">Loading customers...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/admin-app.js"></script>
+    <script>
+        document.getElementById('adminLogout').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                auth.logout();
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Sample customers data
+        const sampleCustomers = [
+            {
+                id: 1,
+                name: "John Doe",
+                email: "john@example.com",
+                phone: "+1 234 567 8901",
+                joined: "2024-01-01",
+                orders: 5
+            },
+            {
+                id: 2,
+                name: "Jane Smith",
+                email: "jane@example.com",
+                phone: "+1 234 567 8902",
+                joined: "2024-01-05",
+                orders: 3
+            },
+            {
+                id: 3,
+                name: "Bob Johnson",
+                email: "bob@example.com",
+                phone: "+1 234 567 8903",
+                joined: "2024-01-10",
+                orders: 8
+            },
+            {
+                id: 4,
+                name: "Alice Brown",
+                email: "alice@example.com",
+                phone: "+1 234 567 8904",
+                joined: "2024-01-12",
+                orders: 2
+            },
+            {
+                id: 5,
+                name: "Charlie Wilson",
+                email: "charlie@example.com",
+                phone: "+1 234 567 8905",
+                joined: "2024-01-15",
+                orders: 1
+            }
+        ];
+
+        // Render customers table
+        function renderCustomersTable() {
+            const tbody = document.getElementById('customersTable');
+            tbody.innerHTML = '';
+            
+            sampleCustomers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.joined}</td>
+                    <td>${customer.orders}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewCustomer(${customer.id})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="contactCustomer(${customer.id})">
+                            <i class="fas fa-envelope"></i> Contact
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function viewCustomer(id) {
+            alert(`View customer ${id} details - This would show customer details in real application`);
+        }
+
+        function contactCustomer(id) {
+            const message = prompt('Enter message to send to customer:');
+            if (message) {
+                alert(`Message sent to customer ${id} - This would send email in real application`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCustomersTable);
+    </script>
+</body>
+</html>
